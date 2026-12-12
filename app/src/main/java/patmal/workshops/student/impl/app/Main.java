@@ -1,10 +1,12 @@
+
 package patmal.workshops.student.impl.app;
 
 import patmal.workshops.api.logic.WorkshopSystem;
 import patmal.workshops.api.model.Instructor;
 import patmal.workshops.api.model.Workshop;
-import patmal.workshops.student.impl.logic.WorkshopSystemImpl;
+import patmal.workshops.student.impl.config.WorkshopConfig;
 
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -18,83 +20,81 @@ public class Main {
 
     public static void main(String[] args) {
 
-        WorkshopSystem system = new WorkshopSystemImpl();
+        try (AnnotationConfigApplicationContext context =
+                     new AnnotationConfigApplicationContext(
+                             WorkshopConfig.class)) {
 
-        logger.info("Workshop Registration System started");
+            WorkshopSystem system =
+                    context.getBean(WorkshopSystem.class);
 
-        // Create instructor
-        Instructor instructor = system.createInstructor(
-                "i1", "Dana Levi", "dana@univ.edu");
+            logger.info("Workshop Registration System started");
 
-        // Create workshops
-        Workshop javaWorkshop = system.createWorkshop(
-                "Java Workshop", "Learn Java programming");
+            Instructor instructor = system.createInstructor(
+                    "i1", "Dana Levi", "dana@univ.edu");
 
-        Workshop webWorkshop = system.createWorkshop(
-                "Web Development", "Learn web development");
+            Workshop javaWorkshop = system.createWorkshop(
+                    "Java Workshop", "Learn Java programming");
 
-        // Associate workshops with instructor
-        system.associateWorkshopWithInstructor(
-                instructor, javaWorkshop);
+            Workshop webWorkshop = system.createWorkshop(
+                    "Web Development", "Learn web development");
 
-        system.associateWorkshopWithInstructor(
-                instructor, webWorkshop);
+            system.associateWorkshopWithInstructor(
+                    instructor, javaWorkshop);
 
-        // Create students
-        system.createStudent(
-                "s1", "Alice Cohen", "alice@students.edu");
+            system.associateWorkshopWithInstructor(
+                    instructor, webWorkshop);
 
-        system.createStudent(
-                "s2", "David Levy", "david@students.edu");
+            system.createStudent(
+                    "s1", "Alice Cohen", "alice@students.edu");
 
-        system.createStudent(
-                "s3", "Sara Ali", "sara@students.edu");
+            system.createStudent(
+                    "s2", "David Levy", "david@students.edu");
 
-        system.createStudent(
-                "s4", "Adam Smith", "adam@students.edu");
+            system.createStudent(
+                    "s3", "Sara Ali", "sara@students.edu");
 
-        // Create teams
-        system.createTeam(
-                "Alpha", javaWorkshop, List.of("s1", "s2"));
+            system.createStudent(
+                    "s4", "Adam Smith", "adam@students.edu");
 
-        system.createTeam(
-                "Beta", webWorkshop, List.of("s3"));
+            system.createTeam(
+                    "Alpha", javaWorkshop, List.of("s1", "s2"));
 
-        // Student s4 remains free
+            system.createTeam(
+                    "Beta", webWorkshop, List.of("s3"));
 
-        logger.info("Created {} instructors",
-                system.getInstructors().size());
+            logger.info("Created {} instructors",
+                    system.getInstructors().size());
 
-        logger.info("Created {} workshops",
-                system.getWorkshops().size());
+            logger.info("Created {} workshops",
+                    system.getWorkshops().size());
 
-        logger.info("Created {} students",
-                system.getStudents().size());
+            logger.info("Created {} students",
+                    system.getStudents().size());
 
-        logger.info("Created {} teams",
-                system.getTeams().size());
+            logger.info("Created {} teams",
+                    system.getTeams().size());
 
-        logger.info("Free students: {}",
-                system.getFreeStudents().size());
+            logger.info("Free students: {}",
+                    system.getFreeStudents().size());
 
-        // Export JSON files
-        File instructorsFile = new File("instructors.json");
-        File studentsFile = new File("students.json");
-        File teamsFile = new File("teams.json");
+            File instructorsFile = new File("instructors.json");
+            File studentsFile = new File("students.json");
+            File teamsFile = new File("teams.json");
 
-        system.exportInstructorsDataToJson(instructorsFile);
-        system.exportStudentsDataToJson(studentsFile);
-        system.exportTeamsDataToJson(teamsFile);
+            system.exportInstructorsDataToJson(instructorsFile);
+            system.exportStudentsDataToJson(studentsFile);
+            system.exportTeamsDataToJson(teamsFile);
 
-        logger.info("Exported: {}",
-                instructorsFile.getAbsolutePath());
+            logger.info("Exported: {}",
+                    instructorsFile.getAbsolutePath());
 
-        logger.info("Exported: {}",
-                studentsFile.getAbsolutePath());
+            logger.info("Exported: {}",
+                    studentsFile.getAbsolutePath());
 
-        logger.info("Exported: {}",
-                teamsFile.getAbsolutePath());
+            logger.info("Exported: {}",
+                    teamsFile.getAbsolutePath());
 
-        logger.info("Application finished successfully");
+            logger.info("Application finished successfully");
+        }
     }
 }
